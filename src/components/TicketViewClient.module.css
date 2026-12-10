@@ -1,0 +1,71 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 24px;
+}
+
+.lookupBox {
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  padding: 20px 18px;
+}
+
+.lookupTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-ivory);
+}
+
+.lookupSubtitle {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--text-champagne);
+}
+
+.lookupForm {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loadingBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  color: var(--text-champagne);
+}
+
+.registerCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(250, 245, 234, 0.03);
+  border: 1px solid rgba(250, 245, 234, 0.12);
+  font-size: 0.9rem;
+  color: var(--text-champagne);
+}
+
+@media (min-width: 560px) {
+  .lookupForm {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .lookupForm input {
+    flex: 1;
+  }
+}

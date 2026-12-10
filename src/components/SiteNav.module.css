@@ -1,0 +1,143 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(247, 202, 79, 0.14);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(247, 202, 79, 0.2), rgba(110, 22, 13, 0.5));
+  border: 1px solid var(--border-gold-strong);
+  color: var(--gold-bright);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.brandOrg {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.brandSub {
+  font-size: 0.74rem;
+  color: var(--text-champagne);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-champagne);
+  border: 1px solid rgba(250, 245, 234, 0.12);
+  background: rgba(250, 245, 234, 0.03);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.link:hover {
+  color: var(--text-ivory);
+  border-color: var(--border-gold-strong);
+  background: rgba(247, 202, 79, 0.08);
+}
+
+.linkActive {
+  color: #090504;
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+}
+
+.linkActive:hover {
+  color: #090504;
+  background: #ffe084;
+}
+
+.lockBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(220, 38, 38, 0.12);
+  color: #fecaca;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lockBtn:hover {
+  background: rgba(220, 38, 38, 0.24);
+}
+
+@media (max-width: 440px) {
+  .monogram {
+    width: 32px;
+    height: 32px;
+    font-size: 0.98rem;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brandSub {
+    display: none;
+  }
+
+  .link,
+  .lockBtn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .link svg,
+  .lockBtn svg {
+    display: none;
+  }
+}

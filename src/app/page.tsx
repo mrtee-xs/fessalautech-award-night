@@ -1,69 +1,147 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { Suspense } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { connection } from 'next/server';
+import { Calendar, Clock, MapPin } from 'lucide-react';
+import { RegisterForm } from '@/components/RegisterForm';
+import { SiteNav } from '@/components/SiteNav';
+import { EVENT_CONFIG } from '@/config/event';
+import {
+  getSupabaseAdminClient,
+  getSupabasePublicClient,
+  isSupabaseAdminConfigured,
+} from '@/lib/supabase/server';
+import type { Contestant } from '@/types/ticket';
+import styles from './page.module.css';
 
-export default function Home() {
+async function fetchActiveContestants(): Promise<Contestant[]> {
+  await connection();
+  try {
+    const supabase = isSupabaseAdminConfigured()
+      ? getSupabaseAdminClient()
+      : getSupabasePublicClient();
+
+    const { data, error } = await supabase
+      .from('fessa_contestants')
+      .select('id, name, category, is_active, sort_order')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .order('name', { ascending: true });
+
+    if (error || !data) return [];
+    return data as Contestant[];
+  } catch {
+    return [];
+  }
+}
+
+async function RegisterSection() {
+  const contestants = await fetchActiveContestants();
+  return <RegisterForm initialContestants={contestants} />;
+}
+
+export default function HomePage() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="app-shell">
+      <SiteNav activePath="/" variant="public" />
+
+      <main className={styles.posterMain}>
+        <section className={styles.hero} aria-label="FESSA LAUTECH Award Night Poster">
+          <p className={styles.orgLine}>
+            {EVENT_CONFIG.fullOrg}
+            <span className={styles.orgSub}>{EVENT_CONFIG.university}</span>
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+          <div className={styles.stageGrid}>
+            <div className={styles.trophyWrap}>
+              <Image
+                src="/images/award-trophy.jpg"
+                alt="FESSA Award Night gold three-star trophy"
+                width={600}
+                height={800}
+                priority
+                className={styles.trophyImg}
+              />
+            </div>
+
+            <div className={styles.titleStack}>
+              <span className={styles.presents}>Presents</span>
+              <h1 className={styles.displayTitle}>
+                FESSA
+                <br />
+                AWARD
+              </h1>
+              <span className={styles.scriptLine}>{EVENT_CONFIG.titleScript}</span>
+              <span className={styles.afterParty}>{EVENT_CONFIG.subtitle}</span>
+            </div>
+          </div>
+
+          <div className={styles.entryStrip}>
+            <span className={styles.entryBadge}>{EVENT_CONFIG.entryBadge}</span>
+            <span className={styles.entryText}>{EVENT_CONFIG.entryPolicy}</span>
+          </div>
+
+          <div className={styles.detailsBand}>
+            <div className={styles.detailCell}>
+              <Calendar size={18} className={styles.detailIcon} />
+              <div>
+                <span className={styles.detailLabel}>Date</span>
+                <span className={styles.detailValue}>{EVENT_CONFIG.dateLabel}</span>
+              </div>
+            </div>
+
+            <div className={styles.detailCell}>
+              <Clock size={18} className={styles.detailIcon} />
+              <div>
+                <span className={styles.detailLabel}>Red Carpet / Start</span>
+                <span className={styles.detailValue}>{EVENT_CONFIG.time}</span>
+              </div>
+            </div>
+
+            <div className={styles.detailCell}>
+              <MapPin size={18} className={styles.detailIcon} />
+              <div>
+                <span className={styles.detailLabel}>Venue</span>
+                <span className={styles.detailValue}>{EVENT_CONFIG.venue}</span>
+              </div>
+            </div>
+          </div>
+
+          <p className={styles.attractions}>
+            <strong>Attractions:</strong> {EVENT_CONFIG.attractions.join(' · ')} &amp; many more
+          </p>
+
+          <div className={styles.crewRow}>
+            <span>
+              Hypeman: <b>{EVENT_CONFIG.hypeman}</b>
+            </span>
+            <span>
+              Music Policy: <b>{EVENT_CONFIG.dj}</b>
+            </span>
+          </div>
+        </section>
+
+        <Suspense fallback={<RegisterForm initialContestants={[]} />}>
+          <RegisterSection />
+        </Suspense>
       </main>
+
+      <footer className={styles.footer}>
+        <p className={styles.enquiries}>
+          Enquiries: {EVENT_CONFIG.enquiries.join(' · ')} · {EVENT_CONFIG.hashtag}
+        </p>
+        <div className={styles.excoLinks}>
+          <Link href="/ticket">Find Ticket</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/checkin" prefetch={false}>
+            Exco Check-In
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/admin" prefetch={false}>
+            Admin
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,0 +1,392 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 22px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-ivory);
+}
+
+.headerActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpiCard {
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  padding: 18px 16px;
+}
+
+.kpiCardHighlight {
+  background: linear-gradient(160deg, rgba(247, 202, 79, 0.14), rgba(24, 13, 10, 0.94));
+  border-color: var(--border-gold-strong);
+}
+
+.kpiLabel {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-champagne);
+}
+
+.kpiValue {
+  margin-top: 6px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 2.35rem;
+  line-height: 1;
+  color: var(--text-ivory);
+}
+
+.kpiSub {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.progressTrack {
+  margin-top: 10px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(250, 245, 234, 0.1);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-burnished), var(--gold-bright));
+  transition: width 0.3s ease;
+}
+
+.sectionCard {
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-ivory);
+}
+
+.sectionSub {
+  margin-top: 3px;
+  font-size: 0.86rem;
+  color: var(--text-champagne);
+}
+
+/* Contestant breakdown rows */
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leaderRow {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(250, 245, 234, 0.08);
+}
+
+.leaderTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leaderNameGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.leaderRank {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.leaderName {
+  font-weight: 700;
+  color: var(--text-ivory);
+}
+
+.leaderTag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(247, 202, 79, 0.12);
+  color: var(--gold-bright);
+}
+
+.leaderTagMuted {
+  background: rgba(250, 245, 234, 0.08);
+  color: var(--text-muted);
+}
+
+.leaderCounts {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.leaderRegCount {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.leaderCheckCount {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.barTrack {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(250, 245, 234, 0.08);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold-bright);
+}
+
+/* Contestant management */
+.addContestantForm {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.rosterList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rosterItem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(250, 245, 234, 0.09);
+}
+
+.rosterInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rosterActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.miniBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 245, 234, 0.16);
+  background: rgba(250, 245, 234, 0.04);
+  color: var(--text-champagne);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.miniBtn:hover {
+  border-color: var(--border-gold-strong);
+  color: var(--text-ivory);
+}
+
+.miniBtnDanger {
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.editRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+/* Attendees table & mobile cards */
+.filterRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.attendeeList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.attendeeCard {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(250, 245, 234, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.attendeeTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.attendeeName {
+  font-weight: 700;
+  color: var(--text-ivory);
+}
+
+.attendeeMatric {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.82rem;
+  color: var(--gold-bright);
+}
+
+.statusPillChecked {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #86efac;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusPillPending {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(250, 245, 234, 0.06);
+  border: 1px solid rgba(250, 245, 234, 0.15);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.attendeeDetails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.84rem;
+  color: var(--text-champagne);
+}
+
+.emptyState {
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+@media (min-width: 640px) {
+  .kpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .addContestantForm {
+    grid-template-columns: 1.2fr 1fr auto;
+  }
+
+  .editRow {
+    grid-template-columns: 1.2fr 1fr auto auto;
+  }
+
+  .filterRow {
+    flex-direction: row;
+  }
+
+  .filterRow input {
+    flex: 1;
+  }
+
+  .filterRow select {
+    width: 190px;
+  }
+
+  .rosterItem {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
