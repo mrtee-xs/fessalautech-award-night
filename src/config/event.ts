@@ -30,12 +30,11 @@ export const LEVEL_OPTIONS = [
 
 export const FESSA_DEPARTMENTS = [
   'Architecture',
-  'Fine & Applied Arts',
-  'Urban & Regional Planning',
-  'Estate Management',
-  'Surveying & Geoinformatics',
   'Building',
-  'Quantity Surveying',
+  'Estate Management',
+  'Fine & Applied Arts',
+  'Surveying & Geoinformatics',
+  'Urban & Regional Planning',
 ] as const;
 
 export const DIRECT_INVITE_LABEL = 'None / General Invite';

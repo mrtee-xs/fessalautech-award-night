@@ -58,8 +58,8 @@
   display: block;
   object-fit: contain;
   mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(ellipse 78% 82% at 50% 50%, #000 52%, transparent 96%);
-  mask-image: radial-gradient(ellipse 78% 82% at 50% 50%, #000 52%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 48%, #000 42%, transparent 86%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 48%, #000 42%, transparent 86%);
   filter: drop-shadow(0 12px 26px rgba(247, 202, 79, 0.2));
 }
 
