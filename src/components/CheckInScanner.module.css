@@ -132,6 +132,12 @@
   color: #fef2f2;
 }
 
+.resultRescue {
+  background: linear-gradient(180deg, #452809 0%, #261404 100%);
+  border: 2px solid #f59e0b;
+  color: #fef3c7;
+}
+
 .resultHeader {
   display: flex;
   align-items: center;
@@ -187,6 +193,28 @@
   font-size: 0.92rem;
   font-weight: 700;
   color: #ffffff;
+}
+
+.rescueBox {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(253, 230, 138, 0.38);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #fef3c7;
+}
+
+.rescueFields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.rescueActions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 /* Manual fallback */

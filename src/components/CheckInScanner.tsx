@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertOctagon,
+  AlertTriangle,
   Camera,
   CameraOff,
   CheckCircle2,
@@ -10,8 +11,10 @@ import {
   Loader2,
   RotateCcw,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
-import type { CheckInResponse } from '@/types/ticket';
+import { DIRECT_INVITE_LABEL } from '@/config/event';
+import type { CheckInResponse, Contestant } from '@/types/ticket';
 import { ExcoPasswordGate } from './ExcoPasswordGate';
 import { SiteNav } from './SiteNav';
 import styles from './CheckInScanner.module.css';
@@ -80,6 +83,12 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
   const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<CheckInResponse | null>(null);
 
+  const [contestants, setContestants] = useState<Contestant[]>([]);
+  const [rescueName, setRescueName] = useState('');
+  const [rescueMatric, setRescueMatric] = useState('');
+  const [rescueContestantId, setRescueContestantId] = useState('none');
+  const [rescuing, setRescuing] = useState(false);
+
   const scannerRef = useRef<Html5QrcodeInstance | null>(null);
   const scanLockedRef = useRef(false);
 
@@ -107,47 +116,76 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
     };
   }, [stopCamera]);
 
-  const verifyCode = useCallback(async (rawCode: string) => {
-    const trimmed = rawCode.trim();
-    if (!trimmed) return;
-
-    setVerifying(true);
-    setApiError(null);
-
-    try {
-      const response = await fetch('/api/exco/checkin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: trimmed }),
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    fetch('/api/contestants', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && Array.isArray(data.contestants)) {
+          setContestants(data.contestants);
+        }
+      })
+      .catch(() => {
+        // Contestants dropdown in rescue mode is optional
       });
 
-      if (response.status === 401) {
-        setAuthenticated(false);
-        await stopCamera();
+    return () => {
+      active = false;
+    };
+  }, [authenticated]);
+
+  const resetRescueInputs = useCallback(() => {
+    setRescueName('');
+    setRescueMatric('');
+    setRescueContestantId('none');
+  }, []);
+
+  const verifyCode = useCallback(
+    async (rawCode: string) => {
+      const trimmed = rawCode.trim();
+      if (!trimmed) return;
+
+      setVerifying(true);
+      setApiError(null);
+      resetRescueInputs();
+
+      try {
+        const response = await fetch('/api/exco/checkin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: trimmed }),
+        });
+
+        if (response.status === 401) {
+          setAuthenticated(false);
+          await stopCamera();
+          setVerifying(false);
+          return;
+        }
+
+        const payload = (await response.json()) as CheckInResponse & { error?: string };
+
+        if (!response.ok) {
+          setApiError(payload.error || 'Could not verify ticket.');
+          setVerifying(false);
+          return;
+        }
+
+        setResult(payload);
+        if (payload.status === 'checked_in') {
+          playFeedbackTone('success');
+        } else {
+          playFeedbackTone('warning');
+        }
+      } catch {
+        setApiError('Network error while checking ticket.');
+      } finally {
         setVerifying(false);
-        return;
       }
-
-      const payload = (await response.json()) as CheckInResponse & { error?: string };
-
-      if (!response.ok) {
-        setApiError(payload.error || 'Could not verify ticket.');
-        setVerifying(false);
-        return;
-      }
-
-      setResult(payload);
-      if (payload.status === 'checked_in') {
-        playFeedbackTone('success');
-      } else {
-        playFeedbackTone('warning');
-      }
-    } catch {
-      setApiError('Network error while checking ticket.');
-    } finally {
-      setVerifying(false);
-    }
-  }, [stopCamera]);
+    },
+    [resetRescueInputs, stopCamera]
+  );
 
   const startCamera = useCallback(async () => {
     setCameraError(null);
@@ -155,6 +193,7 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
     setCameraStarting(true);
     scanLockedRef.current = false;
     setResult(null);
+    resetRescueInputs();
 
     try {
       await stopCamera();
@@ -208,12 +247,13 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
     } finally {
       setCameraStarting(false);
     }
-  }, [stopCamera, verifyCode]);
+  }, [resetRescueInputs, stopCamera, verifyCode]);
 
   function handleScanNext() {
     setResult(null);
     setApiError(null);
     setManualCode('');
+    resetRescueInputs();
     scanLockedRef.current = false;
 
     const instance = scannerRef.current;
@@ -231,6 +271,45 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
     if (!manualCode.trim()) return;
     scanLockedRef.current = true;
     await verifyCode(manualCode);
+  }
+
+  async function handleRescueAdmit(code: string) {
+    setRescuing(true);
+    setApiError(null);
+    try {
+      const response = await fetch('/api/exco/checkin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code,
+          action: 'rescue_admit',
+          fullName: rescueName,
+          matricNumber: rescueMatric,
+          contestantId: rescueContestantId,
+        }),
+      });
+
+      if (response.status === 401) {
+        setAuthenticated(false);
+        await stopCamera();
+        setRescuing(false);
+        return;
+      }
+
+      const payload = (await response.json()) as CheckInResponse & { error?: string };
+      if (!response.ok) {
+        setApiError(payload.error || 'Could not admit pre-reset pass.');
+        setRescuing(false);
+        return;
+      }
+
+      setResult(payload);
+      playFeedbackTone(payload.status === 'checked_in' ? 'success' : 'warning');
+    } catch {
+      setApiError('Network error while admitting pre-reset pass.');
+    } finally {
+      setRescuing(false);
+    }
   }
 
   async function handleLogout() {
@@ -252,6 +331,8 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
       </>
     );
   }
+
+  const isRescuable = Boolean(result?.status === 'not_found' && result.canRescue && result.code);
 
   return (
     <>
@@ -277,7 +358,9 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
                 ? styles.resultValid
                 : result.status === 'already_used'
                   ? styles.resultUsed
-                  : styles.resultInvalid
+                  : isRescuable
+                    ? styles.resultRescue
+                    : styles.resultInvalid
             }`}
             role="status"
             aria-live="assertive"
@@ -288,6 +371,8 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
                 <CheckCircle2 size={32} />
               ) : result.status === 'already_used' ? (
                 <AlertOctagon size={34} />
+              ) : isRescuable ? (
+                <AlertTriangle size={32} />
               ) : (
                 <ShieldAlert size={32} />
               )}
@@ -295,10 +380,14 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
               <div>
                 <div className={styles.resultStatusBadge}>
                   {result.status === 'checked_in'
-                    ? 'VALID PASS · MARKED AS USED'
+                    ? result.rescued
+                      ? 'PRE-RESET PASS ADMITTED · LOCKED AGAINST REUSE'
+                      : 'VALID PASS · MARKED AS USED'
                     : result.status === 'already_used'
                       ? 'WARNING · TICKET ALREADY USED'
-                      : 'INVALID · TICKET NOT FOUND'}
+                      : isRescuable
+                        ? 'PRE-RESET PASS · NOT IN BACKUP'
+                        : 'INVALID · TICKET NOT FOUND'}
                 </div>
                 <div className={styles.resultStudentName}>
                   {result.ticket?.full_name || result.code || 'Unknown Pass'}
@@ -317,7 +406,72 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
               </div>
             ) : null}
 
-            {result.status === 'not_found' ? (
+            {isRescuable && result.code ? (
+              <>
+                <div className={styles.rescueBox}>
+                  Valid FESSA ticket format (<strong>{result.code}</strong>) from after the Dec 14
+                  backup. Visually check the student&apos;s downloaded pass image, then tap{' '}
+                  <strong>Admit &amp; Lock Ticket</strong> so this QR cannot be scanned twice.
+                </div>
+
+                <div className={styles.rescueFields}>
+                  <input
+                    type="text"
+                    className="field-input"
+                    placeholder="Student name from ticket (optional)"
+                    aria-label="Student name from ticket"
+                    value={rescueName}
+                    onChange={(e) => setRescueName(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    className="field-input"
+                    placeholder="Matric number from ticket (optional)"
+                    aria-label="Matric number from ticket"
+                    autoCapitalize="characters"
+                    value={rescueMatric}
+                    onChange={(e) => setRescueMatric(e.target.value)}
+                  />
+                  <select
+                    className="field-select"
+                    aria-label="Invited by contestant (optional)"
+                    value={rescueContestantId}
+                    onChange={(e) => setRescueContestantId(e.target.value)}
+                  >
+                    <option value="none">Invited by: {DIRECT_INVITE_LABEL}</option>
+                    {contestants.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        Invited by: {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.rescueActions}>
+                  <button
+                    id="rescue-admit-btn"
+                    type="button"
+                    className="btn btn-gold btn-full"
+                    onClick={() => void handleRescueAdmit(result.code!)}
+                    disabled={rescuing}
+                  >
+                    {rescuing ? <Loader2 size={18} /> : <ShieldCheck size={18} />}
+                    <span>{rescuing ? 'Admitting & Locking…' : 'Admit & Lock Ticket'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-full"
+                    onClick={handleScanNext}
+                    disabled={rescuing}
+                  >
+                    <RotateCcw size={17} />
+                    <span>Reject / Scan Next Guest</span>
+                  </button>
+                </div>
+              </>
+            ) : null}
+
+            {result.status === 'not_found' && !isRescuable ? (
               <div className={styles.warningTimeBox}>
                 No student pass matches code &ldquo;{result.code}&rdquo;. Ask the student to show
                 their official ticket or register at the entrance.
@@ -347,14 +501,16 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
               </div>
             ) : null}
 
-            <button
-              type="button"
-              className="btn btn-gold btn-full"
-              onClick={handleScanNext}
-            >
-              <RotateCcw size={18} />
-              <span>Scan Next Guest</span>
-            </button>
+            {!isRescuable ? (
+              <button
+                type="button"
+                className="btn btn-gold btn-full"
+                onClick={handleScanNext}
+              >
+                <RotateCcw size={18} />
+                <span>Scan Next Guest</span>
+              </button>
+            ) : null}
           </section>
         ) : null}
 

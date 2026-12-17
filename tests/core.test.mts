@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   formatMatricDisplay,
   generateTicketId,
+  isValidTicketIdFormat,
   normalizeMatric,
   normalizeWhatsApp,
   validateRegistrationInput,
@@ -37,9 +38,17 @@ test('generateTicketId produces valid unique FESSA-26-XXXXXX codes', () => {
   for (let i = 0; i < 200; i += 1) {
     const id = generateTicketId();
     assert.match(id, /^FESSA-26-[A-HJ-NP-Z2-9]{6}$/);
+    assert.equal(isValidTicketIdFormat(id), true);
     seen.add(id);
   }
   assert.equal(seen.size, 200);
+});
+
+test('isValidTicketIdFormat validates FESSA ticket codes and rejects invalid input', () => {
+  assert.equal(isValidTicketIdFormat(' fessa-26-7k9m2p '), true);
+  assert.equal(isValidTicketIdFormat('FESSA-26-O01I23'), false);
+  assert.equal(isValidTicketIdFormat('https://example.com'), false);
+  assert.equal(isValidTicketIdFormat('2023005514'), false);
 });
 
 test('validateRegistrationInput accepts valid payload and rejects invalid fields', () => {

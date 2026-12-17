@@ -50,4 +50,6 @@ export interface CheckInResponse {
   status: CheckInStatus;
   ticket?: PublicTicket;
   code?: string;
+  canRescue?: boolean;
+  rescued?: boolean;
 }

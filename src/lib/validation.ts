@@ -1,6 +1,11 @@
 import { randomBytes } from 'node:crypto';
 
 const TICKET_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const TICKET_ID_PATTERN = /^FESSA-26-[A-HJ-NP-Z2-9]{6}$/;
+
+export function isValidTicketIdFormat(raw: string): boolean {
+  return TICKET_ID_PATTERN.test(raw.trim().toUpperCase());
+}
 
 export interface ValidatedRegistration {
   fullName: string;

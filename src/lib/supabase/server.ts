@@ -1,14 +1,20 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const DEFAULT_SUPABASE_URL = 'https://xyprixkprgnzytpdsoyo.supabase.co';
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_JnS_vxQSmqRrjSft-XHYig_XGmKH3SJ';
+const DELETED_PROJECT_REF = 'xyprixkprgnzytpdsoyo';
 
 export class MissingServerConfigError extends Error {
-  readonly code: 'MISSING_SECRET_KEY' | 'MISSING_SUPABASE_URL' | 'MISSING_PUBLISHABLE_KEY';
+  readonly code:
+    | 'MISSING_SECRET_KEY'
+    | 'MISSING_SUPABASE_URL'
+    | 'MISSING_PUBLISHABLE_KEY'
+    | 'DELETED_SUPABASE_PROJECT';
 
   constructor(
-    code: 'MISSING_SECRET_KEY' | 'MISSING_SUPABASE_URL' | 'MISSING_PUBLISHABLE_KEY',
+    code:
+      | 'MISSING_SECRET_KEY'
+      | 'MISSING_SUPABASE_URL'
+      | 'MISSING_PUBLISHABLE_KEY'
+      | 'DELETED_SUPABASE_PROJECT',
     message: string
   ) {
     super(message);
@@ -17,12 +23,26 @@ export class MissingServerConfigError extends Error {
   }
 }
 
+export function isDeletedSupabaseProjectUrl(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim() || '';
+  return url.includes(DELETED_PROJECT_REF);
+}
+
 export function getSupabaseUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-    process.env.SUPABASE_URL?.trim() ||
-    DEFAULT_SUPABASE_URL
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim();
+  if (!url) {
+    throw new MissingServerConfigError(
+      'MISSING_SUPABASE_URL',
+      'NEXT_PUBLIC_SUPABASE_URL is not configured in Vercel Environment Variables.'
+    );
+  }
+  if (url.includes(DELETED_PROJECT_REF)) {
+    throw new MissingServerConfigError(
+      'DELETED_SUPABASE_PROJECT',
+      `Vercel NEXT_PUBLIC_SUPABASE_URL still points to the deleted Supabase project (${DELETED_PROJECT_REF}). Update NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in Vercel to your active Supabase project and Redeploy.`
+    );
+  }
+  return url;
 }
 
 export function getSupabaseSecretKey(): string | undefined {
@@ -35,18 +55,19 @@ export function getSupabaseSecretKey(): string | undefined {
   );
 }
 
-export function getSupabasePublishableKey(): string {
+export function getSupabasePublishableKey(): string | undefined {
   return (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY?.trim() ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
     process.env.SUPABASE_ANON_KEY?.trim() ||
-    DEFAULT_SUPABASE_PUBLISHABLE_KEY
+    undefined
   );
 }
 
 export function isSupabaseAdminConfigured(): boolean {
-  return Boolean(getSupabaseUrl() && getSupabaseSecretKey());
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim();
+  return Boolean(rawUrl && !rawUrl.includes(DELETED_PROJECT_REF) && getSupabaseSecretKey());
 }
 
 export function getSupabaseAdminClient(): SupabaseClient {
@@ -71,6 +92,13 @@ export function getSupabaseAdminClient(): SupabaseClient {
 export function getSupabasePublicClient(): SupabaseClient {
   const url = getSupabaseUrl();
   const publishableKey = getSupabasePublishableKey();
+
+  if (!publishableKey) {
+    throw new MissingServerConfigError(
+      'MISSING_PUBLISHABLE_KEY',
+      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is not configured in Vercel Environment Variables.'
+    );
+  }
 
   return createClient(url, publishableKey, {
     auth: {

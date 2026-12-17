@@ -15,10 +15,10 @@ Mobile-first Next.js + Supabase digital ticketing, QR check-in, and Exco analyti
 
 | Variable | Required | Description |
 | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | **Yes** | Your active Supabase project URL (`https://<project-ref>.supabase.co`) |
 | `SUPABASE_SECRET_KEY` | **Yes** | Server-only Supabase secret key (`sb_secret_...` or `service_role`) |
 | `EXCO_PASSWORD` | **Yes** | Shared password unlocking `/checkin` and `/admin` |
-| `NEXT_PUBLIC_SUPABASE_URL` | Optional override | Defaults to `https://xyprixkprgnzytpdsoyo.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Optional override | Defaults to the project publishable key (`sb_publishable_...`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Recommended | Public publishable key (`sb_publishable_...`) |
 | `NEXT_PUBLIC_EVENT_VENUE` | Optional | Defaults to `Velvet Lounge & Club` |
 | `NEXT_PUBLIC_EVENT_TIME` | Optional | Defaults to `5:00 PM` |
 

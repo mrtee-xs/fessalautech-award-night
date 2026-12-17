@@ -75,12 +75,13 @@ end $$;
 
 insert into public.fessa_contestants (name, category, sort_order)
 values
-  ('Adewale Tunde', 'Mr. FESSA', 1),
-  ('Blessing Okafor', 'Miss FESSA', 2),
-  ('Chidi Nwosu', 'Mr. FESSA', 3),
-  ('Damilola Adeyemi', 'Miss FESSA', 4),
-  ('Emmanuel Ogunleye', 'Mr. FESSA', 5),
-  ('Favour Balogun', 'Miss FESSA', 6),
-  ('Ibrahim Yusuf', 'Best Dressed Male', 7),
-  ('Zainab Lawal', 'Best Dressed Female', 8)
+  ('Badmus Bisola', '', 1),
+  ('Olugbodi precious', '', 2),
+  ('Owolabi obaloluwa', '', 3),
+  ('Oladapo Boluwatife', '', 4),
+  ('Akinleye Titilayo', '', 5),
+  ('Ajibose Samuel Ayomitide', '', 6),
+  ('Hassan Hikmat', '', 7),
+  ('Alao Fredrick', '', 8),
+  ('Adunoye Emmanuel', '', 9)
 on conflict ((lower(btrim(name)))) do nothing;
