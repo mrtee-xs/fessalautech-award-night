@@ -441,7 +441,7 @@ export function CheckInScanner({ initialAuthenticated }: CheckInScannerProps) {
                     <option value="none">Invited by: {DIRECT_INVITE_LABEL}</option>
                     {contestants.map((c) => (
                       <option key={c.id} value={String(c.id)}>
-                        Invited by: {c.name}
+                        {c.category ? `Invited by: ${c.name} (${c.category})` : `Invited by: ${c.name}`}
                       </option>
                     ))}
                   </select>

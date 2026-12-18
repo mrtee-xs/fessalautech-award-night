@@ -189,9 +189,15 @@ textarea {
   cursor: pointer;
 }
 
-.field-select option {
+.field-select option,
+.field-select optgroup {
   background-color: #150b09;
   color: var(--text-ivory);
+}
+
+.field-select optgroup {
+  color: var(--gold-bright);
+  font-weight: 700;
 }
 
 .btn {

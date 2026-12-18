@@ -235,13 +235,43 @@ export function RegisterForm({ initialContestants }: RegisterFormProps) {
             <option value="" disabled>
               Select contestant
             </option>
-            {contestants.map((contestant) => (
-              <option key={contestant.id} value={String(contestant.id)}>
-                {contestant.category
-                  ? `${contestant.name} (${contestant.category})`
-                  : contestant.name}
-              </option>
-            ))}
+            {(() => {
+              const groups: Array<{ label: string; items: Contestant[] }> = [];
+              const uncategorized: Contestant[] = [];
+
+              for (const contestant of contestants) {
+                const cat = contestant.category?.trim();
+                if (!cat) {
+                  uncategorized.push(contestant);
+                  continue;
+                }
+                let group = groups.find((g) => g.label === cat);
+                if (!group) {
+                  group = { label: cat, items: [] };
+                  groups.push(group);
+                }
+                group.items.push(contestant);
+              }
+
+              return (
+                <>
+                  {groups.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.items.map((contestant) => (
+                        <option key={contestant.id} value={String(contestant.id)}>
+                          {contestant.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                  {uncategorized.map((contestant) => (
+                    <option key={contestant.id} value={String(contestant.id)}>
+                      {contestant.name}
+                    </option>
+                  ))}
+                </>
+              );
+            })()}
             <option value="none">{DIRECT_INVITE_LABEL}</option>
           </select>
         </div>

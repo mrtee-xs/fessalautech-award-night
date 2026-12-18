@@ -75,13 +75,18 @@ end $$;
 
 insert into public.fessa_contestants (name, category, sort_order)
 values
-  ('Badmus Bisola', '', 1),
-  ('Olugbodi precious', '', 2),
-  ('Owolabi obaloluwa', '', 3),
-  ('Oladapo Boluwatife', '', 4),
-  ('Akinleye Titilayo', '', 5),
-  ('Ajibose Samuel Ayomitide', '', 6),
-  ('Hassan Hikmat', '', 7),
-  ('Alao Fredrick', '', 8),
-  ('Adunoye Emmanuel', '', 9)
-on conflict ((lower(btrim(name)))) do nothing;
+  ('Adunoye Emmanuel', 'Mr. FESSA', 1),
+  ('Oladapo Boluwatife', 'Mr. FESSA', 2),
+  ('Alao Fredrick', 'Mr. FESSA', 3),
+  ('Ajibose Samuel Ayomitide', 'Mr. FESSA', 4),
+  ('Owolabi obaloluwa', 'Mr. FESSA', 5),
+  ('Akinleye Titilayo', 'Miss FESSA', 6),
+  ('Badmus Bisola', 'Miss FESSA', 7),
+  ('Olugbodi precious', 'Miss FESSA', 8),
+  ('Hassan Hikmat', 'Miss FESSA', 9),
+  ('Edem Joy', 'Miss FESSA', 10)
+on conflict ((lower(btrim(name)))) do update
+set
+  category = excluded.category,
+  sort_order = excluded.sort_order,
+  is_active = true;
